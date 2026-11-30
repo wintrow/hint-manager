@@ -543,13 +543,29 @@ function getEmergencyBackup() {
     }
 }
 
+/**
+ * Filename-safe timestamp, e.g. 2026-11-30_223715
+ */
+function backupTimestamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return (
+        d.getFullYear() + '-' +
+        pad(d.getMonth() + 1) + '-' +
+        pad(d.getDate()) + '_' +
+        pad(d.getHours()) +
+        pad(d.getMinutes()) +
+        pad(d.getSeconds())
+    );
+}
+
 function downloadBackupObject(backup, filename) {
     const json = JSON.stringify(backup, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename || 'hint-manager-latest-backup.json';
+    a.download = filename || `hint-manager-backup-${backupTimestamp()}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -585,7 +601,7 @@ async function autoBackup({ download = false } = {}) {
     const backup = await buildBackupObject();
     saveEmergencyBackup(backup);
     if (download) {
-        downloadBackupObject(backup, 'hint-manager-latest-backup.json');
+        downloadBackupObject(backup, `hint-manager-backup-${backupTimestamp()}.json`);
     }
     return backup;
 }
@@ -599,10 +615,7 @@ async function exportBackup() {
     }
     const backup = await buildBackupObject();
     saveEmergencyBackup(backup);
-    downloadBackupObject(
-        backup,
-        `hint-manager-backup-${new Date().toISOString().split('T')[0]}.json`
-    );
+    downloadBackupObject(backup, `hint-manager-backup-${backupTimestamp()}.json`);
 }
 
 /**
